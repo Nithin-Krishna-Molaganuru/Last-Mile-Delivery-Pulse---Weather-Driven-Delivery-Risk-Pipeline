@@ -1,0 +1,30 @@
+# Secrets: never commit these
+.env
+keys/*
+!keys/.gitkeep
+*service-account*.json
+*credentials*.json
+
+# Local data (raw CSV and the dev DuckDB file); folder kept via .gitkeep
+data/*
+!data/.gitkeep
+!data/raw/
+*.duckdb
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# dbt build output
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+logs/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/

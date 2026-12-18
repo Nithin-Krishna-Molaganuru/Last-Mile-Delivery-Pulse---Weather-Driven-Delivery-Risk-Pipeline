@@ -1,0 +1,26 @@
+version: 2
+
+seeds:
+  - name: weather_band_rules
+    description: >
+      Rules that turn one hour of weather into a weather band. Rules are tried in priority order and the
+      first match wins. A blank threshold means that condition is not used. is_adverse marks bands the
+      forecast risk model treats as risky; it stays false until the Phase 5 delay analysis decides it.
+    columns:
+      - name: priority
+        description: "Order in which rules are tried (1 first)."
+        data_tests: [unique, not_null]
+      - name: band_name
+        description: "Weather band label."
+        data_tests: [unique, not_null]
+      - name: precip_min_mm
+        description: "Rule matches when precipitation is at least this many mm in the hour."
+      - name: temp_min_c
+        description: "Rule matches when temperature is at least this many degrees C."
+      - name: visibility_max_m
+        description: "Rule matches when visibility is below this many metres."
+      - name: is_adverse
+        description: "True when the forecast risk model counts this band as adverse."
+        data_tests: [not_null]
+      - name: description
+        description: "Plain-English meaning and how the threshold was chosen."

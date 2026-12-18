@@ -1,0 +1,64 @@
+name: Daily pipeline (BigQuery)
+
+on:
+  schedule:
+    - cron: "30 2 * * *"      # every day at 02:30 UTC
+  workflow_dispatch:           # also lets you run it by hand
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-pipeline
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      BQ_LOCATION: US
+      GOOGLE_APPLICATION_CREDENTIALS: ${{ github.workspace }}/keys/service-account.json
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Write the service-account key from the secret
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+        run: |
+          mkdir -p keys
+          printf '%s' "$GCP_SA_KEY" > keys/service-account.json
+
+      # Extract: build the raw tables in a local DuckDB file on the runner
+      - name: Load orders
+        run: python ingestion/load_orders.py
+      - name: Backfill historical weather
+        run: python ingestion/backfill_weather.py
+      - name: Pull today's 7-day forecast
+        run: python ingestion/pull_forecast.py
+
+      # Load: copy the raw tables to BigQuery with load jobs
+      - name: Publish raw tables to BigQuery
+        run: python ingestion/publish_to_bigquery.py
+
+      # Transform and test: any failing model or test fails this step, and so the whole run
+      - name: dbt build on BigQuery (models and tests)
+        working-directory: dbt_project
+        run: dbt build --target prod
+
+      - name: dbt source freshness on BigQuery
+        working-directory: dbt_project
+        run: dbt source freshness --target prod
+
+      - name: Remove the key file
+        if: always()
+        run: rm -f keys/service-account.json

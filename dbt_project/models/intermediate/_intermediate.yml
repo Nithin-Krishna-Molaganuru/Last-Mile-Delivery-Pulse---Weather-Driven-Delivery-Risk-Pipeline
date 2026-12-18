@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: int_weather_hourly_banded
+    description: "Historical weather hours with a weather band. Same grain as staging."
+    columns:
+      - name: weather_key
+        description: "cell_id + weather_date + weather_hour."
+        data_tests: [unique, not_null]
+      - name: weather_band
+        description: "Band from the weather_band_rules seed."
+        data_tests: [not_null]
+
+  - name: int_forecast_hourly_banded
+    description: "Incremental. Forecast hours with a weather band, one row per cell, hour and daily snapshot."
+    columns:
+      - name: forecast_key
+        description: "cell_id + weather_date + weather_hour + load_date."
+        data_tests: [unique, not_null]
+      - name: weather_band
+        description: "Band from the weather_band_rules seed."
+        data_tests: [not_null]
+
+  - name: int_deliveries_weather
+    description: "One row per order with matched weather. Orders without a match keep NULL weather columns."
+    columns:
+      - name: order_id
+        description: "Order identifier."
+        data_tests: [unique, not_null]

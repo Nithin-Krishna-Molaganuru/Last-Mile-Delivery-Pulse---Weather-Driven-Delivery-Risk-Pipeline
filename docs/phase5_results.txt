@@ -1,0 +1,185 @@
+
+=== Q1 Baseline KPIs (BR-03, BR-04) ===
+ orders  total_delivery_min  avg_delivery_min  median_delivery_min  std_delivery_min  on_time_pct  avg_delay_min
+  43739           5463248.0             124.9                125.0              51.9        76.95           8.39
+
+=== Q2 Delivery time by weather band, with the gap to "clear" and a 95% interval (BR-05) ===
+    weather_band     n  total_min  avg_delivery_min  on_time_pct  avg_delay_min  diff_vs_clear_min  ci95_halfwidth_min
+           clear 38695  4840401.0             125.1        76.76           8.48                NaN                 NaN
+no_weather_match  3742   459604.0             122.8        78.35           7.94              -2.27                1.73
+    extreme_heat   769    95851.0             124.6        79.84           5.13              -0.45                3.31
+            rain   533    67392.0             126.4        76.36           9.70               1.35                4.58
+
+=== Q3 Delivery time percentiles by weather band ===
+    weather_band     n   p50   p75   p90   p95  max_min
+           clear 38695 125.0 160.0 195.0 215.0      270
+no_weather_match  3742 120.0 155.0 195.0 215.0      270
+    extreme_heat   769 130.0 155.0 180.0 195.0      265
+            rain   533 125.0 160.0 200.0 222.0      270
+
+=== Q4 Worst location-days: store grid cell + date with at least 20 orders, highest average delivery time ===
+ cell_label order_date  orders  avg_delivery_min  on_time_pct  max_temp_c  max_precip_mm
+23.0N 76.0E 2022-03-29      24             169.8         41.7        36.1            0.0
+23.0N 77.5E 2022-02-12      39             163.1         48.7        22.0            0.0
+13.0N 80.5E 2022-03-14      28             162.3         50.0        27.6            0.0
+13.0N 80.5E 2022-03-12      28             162.3         46.4        27.2            0.0
+22.5N 73.0E 2022-03-20      34             160.9         44.1        37.4            0.0
+13.0N 80.5E 2022-03-06      28             160.0         50.0        27.1            2.3
+21.0N 73.0E 2022-03-14      77             159.2         50.6        38.3            0.0
+22.5N 76.0E 2022-03-31      47             158.2         55.3        36.5            0.0
+13.0N 80.0E 2022-04-06      49             157.0         46.9        30.8            0.0
+22.5N 76.0E 2022-03-16      39             156.8         53.8        36.3            0.0
+13.0N 80.5E 2022-03-18      27             156.7         63.0        27.8            0.0
+31.0N 76.0E 2022-02-14      81             156.0         53.1        18.9            0.0
+15.5N 74.0E 2022-02-14      39             154.4         53.8        29.9            0.0
+22.5N 73.0E 2022-03-08      40             154.3         55.0        34.3            0.0
+27.0N 76.0E 2022-03-18      86             154.3         54.7        35.6            0.0
+
+=== Q5 Rolling 7-day average delivery time and delay, over every calendar day in the order range ===
+  date_day  orders_that_day  rolling7_avg_delivery_min  rolling7_avg_delay_min
+2022-02-11              940                      111.8                    3.17
+2022-02-12              837                      126.9                    9.20
+2022-02-13              924                      121.5                    6.93
+2022-02-14              826                      126.6                    9.02
+2022-02-15              904                      123.4                    7.80
+2022-02-16              827                      126.4                    8.95
+2022-02-17              905                      124.4                    7.98
+2022-02-18              819                      128.4                    9.53
+2022-02-19                0                      125.9                    8.49
+2022-02-20                0                      129.1                    9.77
+2022-02-21                0                      125.8                    8.32
+2022-02-22                0                      131.0                   10.20
+2022-02-23                0                      125.4                    7.84
+2022-02-24                0                      139.5                   13.89
+2022-02-25                0                        NaN                     NaN
+2022-02-26                0                        NaN                     NaN
+2022-02-27                0                        NaN                     NaN
+2022-02-28                0                        NaN                     NaN
+2022-03-01             1076                      109.4                    2.81
+2022-03-02              969                      123.7                    7.97
+2022-03-03             1119                      118.6                    6.21
+2022-03-04              944                      123.4                    8.08
+2022-03-05             1112                      120.7                    6.95
+2022-03-06              949                      124.0                    8.14
+2022-03-07             1093                      121.7                    7.29
+2022-03-08              919                      126.3                    8.91
+2022-03-09             1117                      122.1                    7.31
+2022-03-10              947                      127.0                    9.08
+2022-03-11             1094                      122.8                    7.44
+2022-03-12              931                      127.0                    9.01
+2022-03-13             1123                      122.1                    7.28
+2022-03-14              931                      127.0                    9.20
+2022-03-15             1141                      122.5                    7.58
+2022-03-16              955                      127.1                    9.36
+2022-03-17             1085                      122.5                    7.57
+2022-03-18              932                      127.2                    9.38
+2022-03-19             1103                      123.1                    7.82
+2022-03-20              945                      128.2                    9.71
+2022-03-21             1107                      123.7                    7.87
+2022-03-22                0                      126.2                    8.74
+2022-03-23              922                      126.1                    8.76
+2022-03-24             1112                      125.8                    8.68
+2022-03-25              931                      125.1                    8.44
+2022-03-26             1119                      124.8                    8.41
+2022-03-27              932                      124.4                    8.12
+2022-03-28             1092                      124.3                    8.17
+2022-03-29              938                      126.9                    9.28
+2022-03-30             1091                      122.5                    7.61
+2022-03-31              929                      126.7                    9.30
+2022-04-01             1092                      122.8                    7.69
+2022-04-02              945                      127.5                    9.38
+2022-04-03             1133                      122.9                    7.71
+2022-04-04              905                      126.8                    9.18
+2022-04-05             1106                      121.9                    7.23
+2022-04-06              918                      126.1                    8.81
+
+=== Q6 Weekday effect ===
+ iso_day_of_week  day_name  orders  avg_delivery_min  on_time_pct
+               1    Monday    5954             124.8        77.14
+               2   Tuesday    6084             120.3        80.60
+               3 Wednesday    6799             131.7        71.07
+               4  Thursday    6097             119.8        81.42
+               5    Friday    6752             126.9        75.39
+               6  Saturday    6047             125.0        77.39
+               7    Sunday    6006             125.0        76.46
+
+=== Q7 Order-hour effect ===
+ order_hour  orders  avg_delivery_min  on_time_pct
+          0     429             103.6        92.77
+          8    1810              93.0        98.51
+          9    1934              92.5        99.28
+         10    1980              93.0        98.94
+         11    1950             125.4        79.49
+         12     888             128.5        77.14
+         13     779             131.4        77.41
+         14     785             130.4        76.05
+         15     871             109.9        90.36
+         16     706             109.5        92.07
+         17    4247             130.0        72.92
+         18    4467             129.4        73.81
+         19    4579             146.7        59.64
+         20    4504             148.6        58.19
+         21    4663             146.4        60.43
+         22    4558             110.4        88.22
+         23    4498             107.3        90.28
+       <NA>      91             120.7        84.62
+
+=== Q8a Temperature bins at the order hour (orders with matched weather) ===
+         temp_bin  orders  avg_delivery_min  on_time_pct
+    1. under 25 C    9650             121.6        78.72
+       2. 25-30 C   17406             126.8        75.41
+       3. 30-35 C    9527             125.3        77.07
+       4. 35-38 C    2645             126.0        77.32
+5. 38 C and above     769             124.6        79.84
+
+=== Q8b Correlation of delivery time with each weather measure (orders with matched weather) ===
+ orders  corr_temperature  corr_precipitation  corr_wind_gusts  corr_cloud_cover  corr_visibility
+  39997             0.014               0.017            0.003             0.007           -0.029
+
+=== Q9 Share of the variation in delivery time associated with each factor (between-group sum of squares / total) ===
+                 factor  groups  pct_of_variation_associated
+       Product category      16                        23.56
+             Order hour      18                        13.52
+  In-file traffic label       5                        13.25
+  In-file weather label       7                         4.72
+              Area type       4                         4.69
+                Vehicle       4                         1.95
+                Weekday       7                         0.53
+Open-Meteo weather band       4                         0.02
+
+=== Q11a Weather band effect on NON-grocery orders only (grocery orders are a separate, very fast service) ===
+    weather_band     n  avg_delivery_min  on_time_pct  diff_vs_clear_min  ci95_halfwidth_min
+           clear 36329             131.5        75.25                NaN                 NaN
+no_weather_match  3496             129.6        76.83              -1.95                1.61
+    extreme_heat   722             131.1        78.53              -0.40                2.95
+            rain   501             132.8        74.85               1.29                4.29
+
+=== Q11b Same comparison, non-grocery orders placed in the evening peak (hours 19 to 21), which holds order hour roughly constant ===
+    weather_band     n  avg_delivery_min  on_time_pct  diff_vs_clear_min  ci95_halfwidth_min
+           clear 11703             155.1        56.63                NaN                 NaN
+no_weather_match  1036             154.2        57.43              -0.95                3.14
+            rain   138             156.3        57.25               1.17                9.19
+
+=== Q12 Grocery versus other categories (delivery time and on-time rate) ===
+      category_group  orders  avg_delivery_min  on_time_pct
+All other categories   41048             131.4        75.43
+             Grocery    2691              26.5       100.00
+
+=== Q10a Forecast outlook: next 7 days, latest snapshot ===
+ cell_days  days snapshot_date  flagged_cell_days  cell_days_with_38c_or_more  cell_days_with_rain
+       203     7    2026-12-16                0.0                           0                   14
+
+=== Q10b Hottest forecast cell-days ===
+ cell_label weather_date  max_temp_c  max_precip_mm  risk_flag
+19.0N 73.0E   2026-12-20        36.0            0.0          0
+19.0N 73.0E   2026-12-19        35.8            0.0          0
+15.5N 74.0E   2026-12-19        35.5            0.0          0
+15.5N 74.0E   2026-12-16        35.5            0.0          0
+10.0N 76.5E   2026-12-16        35.0            0.1          0
+19.0N 73.0E   2026-12-21        34.9            0.0          0
+15.5N 74.0E   2026-12-17        34.8            0.0          0
+10.0N 76.5E   2026-12-18        34.8            0.0          0
+10.0N 76.5E   2026-12-17        34.7            0.0          0
+15.5N 74.0E   2026-12-20        34.6            0.0          0
+
+RECONCILIATION: Q2 orders 43739 vs fact 43739; minutes 5463248 vs fact 5463248 -> OK

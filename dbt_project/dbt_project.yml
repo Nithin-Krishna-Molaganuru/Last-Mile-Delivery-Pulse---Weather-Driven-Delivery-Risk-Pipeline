@@ -1,0 +1,40 @@
+name: weather_delivery_risk
+version: "1.0.0"
+config-version: 2
+profile: weather_delivery_risk
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+
+clean-targets: ["target", "dbt_packages"]
+
+flags:
+  duckdb_float_as_double: true
+
+# One place for the location rules used by staging (assumptions A-02 and A-03).
+vars:
+  valid_lat_min: 6
+  valid_lat_max: 38
+  valid_lon_min: 68
+  valid_lon_max: 98
+  cell_size: 0.5
+  on_time_threshold_min: 160
+
+# Staging = views in schema "staging"; intermediate = views; marts = tables in schema "marts".
+seeds:
+  weather_delivery_risk:
+    +schema: reference
+models:
+  weather_delivery_risk:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts

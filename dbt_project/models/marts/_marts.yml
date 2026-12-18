@@ -1,0 +1,161 @@
+version: 2
+
+models:
+  - name: dim_weather_band
+    description: "One row per weather band, defined by the weather_band_rules seed, plus a no_weather_match row."
+    columns:
+      - name: weather_band
+        description: "Band label (primary key)."
+        data_tests: [unique, not_null]
+      - name: sort_order
+        description: "Display order."
+      - name: precip_min_mm
+        description: "Precipitation threshold of the rule."
+      - name: temp_min_c
+        description: "Temperature threshold of the rule."
+      - name: visibility_max_m
+        description: "Visibility threshold of the rule."
+      - name: is_adverse
+        description: "Whether the forecast risk model counts this band as adverse."
+      - name: description
+        description: "Meaning and how the threshold was chosen."
+
+  - name: dim_location
+    description: "One row per 0.5 degree weather grid cell, plus an unknown row."
+    columns:
+      - name: cell_id
+        description: "Cell key 'lat|lon' (primary key)."
+        data_tests: [unique, not_null]
+      - name: cell_lat
+        description: "Cell centre latitude."
+      - name: cell_lon
+        description: "Cell centre longitude."
+      - name: grid_lat
+        description: "Latitude of the model grid cell the API used."
+      - name: grid_lon
+        description: "Longitude of the model grid cell the API used."
+      - name: cell_label
+        description: "Readable label for dashboards."
+
+  - name: dim_date
+    description: "One row per calendar day, 2022 to 2027."
+    columns:
+      - name: date_day
+        description: "Calendar date (primary key)."
+        data_tests: [unique, not_null]
+      - name: year
+        description: "Year."
+      - name: month
+        description: "Month number."
+      - name: iso_day_of_week
+        description: "1 = Monday to 7 = Sunday."
+      - name: day_name
+        description: "Weekday name."
+      - name: is_weekend
+        description: "True on Saturday and Sunday."
+
+  - name: fact_deliveries
+    description: "One row per delivery order. Orders without matched weather use weather_band no_weather_match."
+    columns:
+      - name: order_id
+        description: "Order identifier (primary key)."
+        data_tests: [unique, not_null]
+      - name: order_date
+        description: "Order date."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_day}
+      - name: order_hour
+        description: "Hour of the order, 0 to 23. NULL when the order time is missing."
+      - name: cell_id
+        description: "Weather grid cell of the store; 'unknown' when coordinates are invalid."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_location'), field: cell_id}
+      - name: weather_band
+        description: "Band of the weather at the order hour."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_weather_band'), field: weather_band}
+      - name: delivery_time_min
+        description: "Delivery time in minutes."
+        data_tests: [not_null]
+      - name: is_on_time
+        description: "1 when delivery_time_min is at most the on-time threshold (160), else 0."
+        data_tests:
+          - accepted_values:
+              arguments: {values: [0, 1], quote: false}
+      - name: delay_minutes
+        description: "Minutes beyond the on-time threshold, floored at 0."
+        data_tests: [not_negative]
+      - name: order_to_pickup_min
+        description: "Minutes from order to pickup."
+      - name: is_valid_location
+        description: "False when store or drop coordinates are invalid."
+      - name: has_weather_match
+        description: "True when weather was matched to the order."
+      - name: weather_code
+        description: "WMO weather code at the order hour."
+      - name: temperature_c
+        description: "Temperature at the order hour, degrees C."
+      - name: precipitation_mm
+        description: "Precipitation in the order hour, mm."
+      - name: visibility_m
+        description: "Visibility at the order hour, metres."
+      - name: cloud_cover_pct
+        description: "Cloud cover at the order hour, percent."
+      - name: wind_speed_kmh
+        description: "Wind speed at the order hour, km/h."
+      - name: wind_gusts_kmh
+        description: "Wind gusts at the order hour, km/h."
+      - name: weather_reported
+        description: "In-file weather label. Reference only."
+      - name: traffic_reported
+        description: "In-file traffic label. Reference only."
+      - name: vehicle
+        description: "Delivery vehicle type."
+      - name: area
+        description: "Area type."
+      - name: category
+        description: "Product category."
+
+  - name: fact_forecast_risk
+    description: "One row per grid cell per forecast day from the latest forecast snapshot."
+    columns:
+      - name: forecast_risk_key
+        description: "cell_id + weather_date."
+        data_tests: [unique, not_null]
+      - name: cell_id
+        description: "Weather grid cell."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_location'), field: cell_id}
+      - name: weather_date
+        description: "Forecast date."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_day}
+      - name: load_date
+        description: "Date of the forecast snapshot used."
+      - name: forecast_hours
+        description: "Forecast hours counted for the day."
+      - name: adverse_hours
+        description: "Hours in a band marked is_adverse."
+      - name: risk_flag
+        description: "1 when at least one hour is adverse."
+        data_tests:
+          - accepted_values:
+              arguments: {values: [0, 1], quote: false}
+      - name: max_precip_mm
+        description: "Highest hourly precipitation forecast."
+      - name: max_temp_c
+        description: "Highest forecast temperature."
+      - name: min_visibility_m
+        description: "Lowest forecast visibility."
+      - name: max_gust_kmh
+        description: "Highest forecast wind gust."

@@ -1,0 +1,58 @@
+name: Publish dbt docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dbt_project/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # --empty-catalog skips warehouse queries, so no data or credentials are needed.
+      # The lineage graph and column descriptions come from the project files.
+      - name: Generate dbt docs
+        working-directory: dbt_project
+        run: dbt docs generate --target dev --empty-catalog
+
+      - name: Collect the site files
+        run: |
+          mkdir site
+          cp dbt_project/target/index.html dbt_project/target/manifest.json dbt_project/target/catalog.json site/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

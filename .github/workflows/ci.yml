@@ -1,0 +1,54 @@
+name: CI (pull request)
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Unit tests (pytest)
+        run: python -m pytest -q
+
+      - name: Load orders into DuckDB
+        run: python ingestion/load_orders.py
+
+      - name: Backfill historical weather (Open-Meteo, free, no key)
+        run: python ingestion/backfill_weather.py
+
+      - name: Pull 7-day forecast
+        run: python ingestion/pull_forecast.py
+
+      - name: dbt build on DuckDB (seeds, models and tests)
+        working-directory: dbt_project
+        run: dbt build
+
+      - name: dbt source freshness
+        working-directory: dbt_project
+        run: dbt source freshness
+
+      - name: Check the BigQuery (prod) target still parses
+        working-directory: dbt_project
+        env:
+          GCP_PROJECT_ID: ci-dummy-project
+          GOOGLE_APPLICATION_CREDENTIALS: /tmp/not-a-real-key.json
+        run: dbt parse --target prod

@@ -1,0 +1,6 @@
+priority,band_name,precip_min_mm,temp_min_c,visibility_max_m,is_adverse,description
+1,fog,,,1000,false,"Visibility under 1 km. No order hour in the 2022 data met this rule."
+2,heavy_rain,4,,,false,"Precipitation of 4 mm per hour or more. Placeholder threshold: no order hour in the 2022 data reached it (maximum 3.4 mm)."
+3,rain,0.1,,,false,"Any measurable precipitation (0.1 mm per hour or more)."
+4,extreme_heat,,38,,false,"Temperature of 38 C or more. The 99th percentile at order hours was 38.8 C, so this is the hottest few percent."
+5,clear,,,,false,"No other rule met. Includes cloudy hours."

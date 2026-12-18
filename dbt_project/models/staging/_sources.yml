@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw layer written by the Python ingestion scripts. Never edited by dbt."
+    schema: raw
+    tables:
+      - name: delivery_orders
+        description: "amazon_delivery.csv loaded unchanged, every column as text. One row per order. It is a static file, so no freshness check applies."
+
+      - name: weather_hourly_historical
+        description: "Open-Meteo historical-forecast hourly weather, one row per grid cell per hour for the order date range. Static backfill, so no freshness check applies."
+
+      - name: weather_forecast_hourly
+        description: "Open-Meteo 7-day hourly forecast, one snapshot per load_date. Refreshed daily by the scheduled pipeline."
+        config:
+          loaded_at_field: loaded_at
+          freshness:
+            warn_after: {count: 1, period: day}
+            error_after: {count: 3, period: day}

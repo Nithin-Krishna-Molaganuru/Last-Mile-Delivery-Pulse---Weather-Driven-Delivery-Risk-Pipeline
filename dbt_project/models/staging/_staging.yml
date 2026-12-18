@@ -1,0 +1,199 @@
+version: 2
+
+models:
+  - name: stg_delivery_orders
+    description: "One row per delivery order. Cleaned and typed from raw.delivery_orders. No rows are dropped."
+    columns:
+      - name: order_id
+        description: "Order identifier from the source file."
+        data_tests: [unique, not_null]
+      - name: order_date
+        description: "Order date (cast from text)."
+        data_tests: [not_null]
+      - name: order_hour
+        description: "Hour of the order time, 0 to 23. NULL when the order time is missing."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+                quote: false
+      - name: order_time_text
+        description: "Order time as HH:MM:SS text. NULL when the source had the 'NaN' placeholder."
+      - name: pickup_time_text
+        description: "Pickup time as HH:MM:SS text."
+      - name: order_to_pickup_min
+        description: "Minutes from order to pickup. 24 hours are added when the pickup clock time is after midnight."
+      - name: pickup_crossed_midnight
+        description: "True when the pickup clock time is earlier than the order clock time."
+      - name: delivery_time_min
+        description: "Delivery time in minutes (the outcome measure)."
+        data_tests: [not_null]
+      - name: store_lat
+        description: "Store latitude. 0 or negative values are invalid and are kept as-is; see is_valid_location."
+      - name: store_lon
+        description: "Store longitude."
+      - name: drop_lat
+        description: "Drop-off latitude."
+      - name: drop_lon
+        description: "Drop-off longitude."
+      - name: is_valid_location
+        description: "True when store and drop coordinates are both inside the bounding box set in dbt_project.yml."
+        data_tests: [not_null]
+      - name: cell_lat
+        description: "Latitude of the 0.5 degree weather grid cell of the store. NULL when coordinates are invalid."
+      - name: cell_lon
+        description: "Longitude of the weather grid cell of the store. NULL when coordinates are invalid."
+      - name: cell_id
+        description: "Cell key 'lat|lon'. NULL for invalid locations. Joins to the weather models."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_weather_hourly_historical')
+                field: cell_id
+              config:
+                where: "cell_id is not null"
+      - name: agent_age
+        description: "Delivery agent age in years."
+      - name: agent_rating
+        description: "Delivery agent rating. NULL when missing."
+      - name: is_agent_under_18
+        description: "Data-quality flag: agent age below 18. Values are kept."
+      - name: is_agent_rating_over_5
+        description: "Data-quality flag: rating above 5. Values are kept."
+      - name: weather_reported
+        description: "Weather label stored in the source file. Reference only; unreliable (BRD A-05)."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Sunny', 'Cloudy', 'Fog', 'Stormy', 'Sandstorms', 'Windy']
+      - name: traffic_reported
+        description: "Traffic label stored in the source file. Reference only."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Low', 'Medium', 'High', 'Jam']
+      - name: vehicle
+        description: "Delivery vehicle type."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['motorcycle', 'scooter', 'van', 'bicycle']
+      - name: area
+        description: "Area type. 'Metropolitian' is spelled that way in the source and is kept as-is."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Metropolitian', 'Urban', 'Semi-Urban', 'Other']
+      - name: category
+        description: "Product category."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Electronics', 'Books', 'Jewelry', 'Toys', 'Skincare', 'Snacks', 'Outdoors', 'Apparel',
+                         'Sports', 'Grocery', 'Pet Supplies', 'Home', 'Cosmetics', 'Kitchen', 'Clothing', 'Shoes']
+
+  - name: stg_weather_hourly_historical
+    description: "One row per grid cell per hour of historical weather (Open-Meteo historical-forecast API)."
+    columns:
+      - name: weather_key
+        description: "cell_id + weather_date + weather_hour."
+        data_tests: [unique, not_null]
+      - name: cell_id
+        description: "Cell key 'lat|lon'."
+        data_tests: [not_null]
+      - name: cell_lat
+        description: "Requested grid cell latitude."
+      - name: cell_lon
+        description: "Requested grid cell longitude."
+      - name: grid_lat
+        description: "Latitude of the model grid cell the API used."
+      - name: grid_lon
+        description: "Longitude of the model grid cell the API used."
+      - name: weather_date
+        description: "Local date (Asia/Kolkata)."
+        data_tests: [not_null]
+      - name: weather_hour
+        description: "Local hour, 0 to 23."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+                quote: false
+      - name: temperature_c
+        description: "Air temperature at 2 m, degrees C."
+      - name: precipitation_mm
+        description: "Precipitation in the preceding hour, mm."
+      - name: rain_mm
+        description: "Rain in the preceding hour, mm."
+      - name: weather_code
+        description: "WMO weather code."
+        data_tests: [not_null]
+      - name: visibility_m
+        description: "Visibility in metres."
+      - name: cloud_cover_pct
+        description: "Total cloud cover, percent."
+      - name: wind_speed_kmh
+        description: "Wind speed at 10 m, km/h."
+      - name: wind_gusts_kmh
+        description: "Wind gusts at 10 m, km/h."
+      - name: source
+        description: "Which API produced the row."
+      - name: loaded_at
+        description: "UTC time the row was loaded."
+
+  - name: stg_weather_forecast_hourly
+    description: "One row per grid cell per forecast hour per daily snapshot (Open-Meteo forecast API)."
+    columns:
+      - name: forecast_key
+        description: "cell_id + weather_date + weather_hour + load_date."
+        data_tests: [unique, not_null]
+      - name: cell_id
+        description: "Cell key 'lat|lon'."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_weather_hourly_historical')
+                field: cell_id
+      - name: cell_lat
+        description: "Requested grid cell latitude."
+      - name: cell_lon
+        description: "Requested grid cell longitude."
+      - name: grid_lat
+        description: "Latitude of the model grid cell the API used."
+      - name: grid_lon
+        description: "Longitude of the model grid cell the API used."
+      - name: weather_date
+        description: "Forecast local date (Asia/Kolkata)."
+        data_tests: [not_null]
+      - name: weather_hour
+        description: "Forecast local hour, 0 to 23."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+                quote: false
+      - name: temperature_c
+        description: "Forecast air temperature at 2 m, degrees C."
+      - name: precipitation_mm
+        description: "Forecast precipitation in the preceding hour, mm."
+      - name: rain_mm
+        description: "Forecast rain in the preceding hour, mm."
+      - name: weather_code
+        description: "WMO weather code."
+        data_tests: [not_null]
+      - name: visibility_m
+        description: "Forecast visibility in metres."
+      - name: cloud_cover_pct
+        description: "Forecast total cloud cover, percent."
+      - name: wind_speed_kmh
+        description: "Forecast wind speed at 10 m, km/h."
+      - name: wind_gusts_kmh
+        description: "Forecast wind gusts at 10 m, km/h."
+      - name: load_date
+        description: "UTC date of the daily pull that produced this snapshot."
+        data_tests: [not_null]
+      - name: loaded_at
+        description: "UTC time of the pull."
