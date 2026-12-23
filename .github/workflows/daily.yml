@@ -41,8 +41,8 @@ jobs:
       # Extract: build the raw tables in a local DuckDB file on the runner
       - name: Load orders
         run: python ingestion/load_orders.py
-      - name: Backfill historical weather
-        run: python ingestion/backfill_weather.py
+      - name: Load the frozen 2022 weather snapshot
+        run: python ingestion/load_weather_snapshot.py
       - name: Pull today's 7-day forecast
         run: python ingestion/pull_forecast.py
 

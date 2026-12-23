@@ -59,6 +59,7 @@ Operations suspect weather drives late deliveries, but orders are not linked to 
 | A-11 | Historical weather comes from the Historical Forecast API, not the archive: on the probe cell the archive returned no `visibility` (0 of 1,320 hours), while Historical Forecast returned all 8 variables for all 1,320 hours. Other cells are checked by the backfill row counts | Proposed |
 | A-12 | Grocery is reported separately (26.5 min average, 100% on time); blended KPIs also shown | Proposed |
 | A-13 | Phase 5 found no detectable weather effect; no band is marked adverse, so BR-06 flags stay at 0 | Accepted |
+| A-14 | BigQuery sandbox limits: no DML, tables expire after 60 days, 10 GiB lifetime storage. Incremental model runs on DuckDB and is rebuilt as a table on BigQuery | Accepted |
 
 ## 6. Limitations (stated up front)
 - Association only, not causation.
@@ -76,5 +77,5 @@ Operations suspect weather drives late deliveries, but orders are not linked to 
 | BR-05 | 3, 4, 5 | Weather-band seed + query | Band totals reconcile to mart | Not started |
 | BR-06 | 2, 4, 7 | Forecast pull + `fact_forecast_risk` | Thresholds documented | Not started |
 | BR-07 | 0, 3 | Staging rules + tests | Counts in section 4 (profiling done) | In progress |
-| BR-08 | 6 | GitHub Actions + dbt docs | Green run, live docs URL | Not started |
+| BR-08 | 6 | GitHub Actions + dbt docs | Daily pipeline green on schedule and on a manual re-run with the same counts; CI green on 2 pull requests; docs live at https://nithin-krishna-molaganuru.github.io/weather-delivery-risk/ | Met |
 | BR-09 | 7 | Looker Studio dashboard | KPI cards reconcile | Not started |
