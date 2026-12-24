@@ -9,7 +9,7 @@ every morning. Built with Python, DuckDB, BigQuery, dbt, GitHub Actions and Look
 
 **Live links**
 - Dashboard (Looker Studio): https://datastudio.google.com/reporting/73449615-e042-49d7-b211-8af938e6b5e1
-- dbt docs and lineage graph: https://nithin-krishna-molaganuru.github.io/weather-delivery-risk/
+- dbt docs and lineage graph: https://nithin-krishna-molaganuru.github.io/Last-Mile-Delivery-Pulse---Weather-Driven-Delivery-Risk-Pipeline/
 - Project documents: [`docs/`](docs/)
 
 ## Headline findings
